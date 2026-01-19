@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FREE STREAM+ - Open Source Streaming</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root[data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #fafafa;
+            --bg-tertiary: #f0f0f0;
+            --text-primary: #000000;
+            --text-secondary: #666666;
+            --border: #e0e0e0;
+            --accent: #FFD700;
+            --accent-hover: #FFC700;
+            --accent-text: #000000;
+            --card-bg: #ffffff;
+            --shadow: rgba(0,0,0,0.1);
+        }
+
+        :root[data-theme="dark"] {
+            --bg-primary: #000000;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #2d2d2d;
+            --text-primary: #FFD700;
+            --text-secondary: #cccccc;
+            --border: #333333;
+            --accent: #FFD700;
+            --accent-hover: #FFC700;
+            --accent-text: #000000;
+            --card-bg: #1a1a1a;
+            --shadow: rgba(255,215,0,0.2);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* Header */
+        header {
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: background 0.3s, border-color 0.3s;
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'Arial Black', sans-serif;
+            letter-spacing: -1px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--accent-text);
+            border: 1px solid var(--accent);
+            font-weight: 700;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .hero-label {
+            background: var(--accent);
+            color: var(--accent-text);
+        }
+
+        .card-badge {
+            background: var(--accent);
+            color: var(--accent-text);
+        }
+
+        .card-rating {
+            color: var(--accent);
+        }
+
+        .user-avatar {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: #000;
+        }
+
+        .panel-avatar {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: #000;
+        }
+
+        nav {
+            display: flex;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            padding: 0.5rem 0;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        nav a:hover {
+            color: var(--text-primary);
+            border-bottom-color: var(--accent);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .icon-btn {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            width: 36px;
+            height: 36px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--accent);
+        }
+
+        .theme-toggle {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .theme-toggle:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--accent);
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 4px;
+            background: var(--accent);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.9rem;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Hero */
+        .hero {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            padding: 3rem 2rem;
+            position: relative;
+            transition: background 0.3s;
+        }
+
+        .hero-content {
+            max-width: 700px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .hero-label {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 2px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .hero-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .hero-description {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            border: 1px solid var(--accent);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--accent);
+        }
+
+        .hero-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            width: 40px;
+            height: 40px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-nav:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .hero-nav-left {
+            left: 2rem;
+        }
+
+        .hero-nav-right {
+            right: 2rem;
+        }
+
+        .hero-indicators {
+            position: absolute;
+            bottom: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .hero-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .hero-indicator.active {
+            background: var(--accent);
+            width: 24px;
+            border-radius: 4px;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .section {
+            margin-bottom: 3rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .section-link {
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .section-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .content-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .content-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .card-image {
+            height: 140px;
+            background: var(--bg-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-align: center;
+            padding: 1rem;
+            position: relative;
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: var(--accent);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 2px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .card-content {
+            padding: 1rem;
+        }
+
+        .card-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .card-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .card-rating {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* User Panel */
+        .user-panel {
+            display: none;
+            position: fixed;
+            top: 70px;
+            right: 2rem;
+            width: 280px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            box-shadow: 0 4px 12px var(--shadow);
+            z-index: 200;
+        }
+
+        .user-panel.active {
+            display: block;
+        }
+
+        .panel-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .panel-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 4px;
+            background: var(--accent);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin: 0 auto 1rem;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .panel-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .panel-name {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .panel-edit {
+            color: var(--accent);
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .panel-menu {
+            padding: 0.5rem 0;
+        }
+
+        .panel-item {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .panel-item:hover {
+            background: var(--bg-secondary);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 300;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 4px;
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1.25rem;
+            color: var(--text-primary);
+        }
+
+        .modal-close:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--accent);
+        }
+
+        .modal-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-meta {
+            display: flex;
+            gap: 1rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-description {
+            font-size: 1rem;
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+            color: var(--text-secondary);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Auth */
+        .auth-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 0.75rem;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            color: var(--text-secondary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .auth-tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+            position: relative;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 0.95rem;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 0.75rem;
+            top: 2.3rem;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0.25rem;
+            font-size: 1.1rem;
+            transition: color 0.2s;
+        }
+
+        .password-toggle:hover {
+            color: var(--text-primary);
+        }
+
+        .btn-large {
+            width: 100%;
+            padding: 0.875rem;
+            font-size: 1rem;
+        }
+
+        /* Search */
+        .search-modal {
+            background: rgba(0,0,0,0.95);
+        }
+
+        .search-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .search-header {
+            margin-bottom: 2rem;
+        }
+
+        .search-input-wrapper {
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem 3rem 1rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1.1rem;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .search-close {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        .search-close:hover {
+            color: var(--text-primary);
+        }
+
+        .search-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1rem;
+            max-height: calc(100vh - 200px);
+            overflow-y: auto;
+        }
+
+        .search-info {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            padding: 2rem;
+            margin-top: 4rem;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .footer-text {
+            font-size: 0.9rem;
+        }
+
+        .footer-link {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .footer-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            nav { display: none; }
+            .hero-title { font-size: 1.75rem; }
+            .content-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+            .user-panel { right: 1rem; width: calc(100% - 2rem); }
+            .hero-nav { width: 36px; height: 36px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="logo">FREE STREAM+</div>
+            <nav>
+                <a onclick="scrollToTop()">Home</a>
+                <a onclick="scrollToSection('films')">Film</a>
+                <a onclick="scrollToSection('series')">Serie TV</a>
+                <a onclick="scrollToSection('anime')">Anime</a>
+            </nav>
+            <div class="header-actions">
+                <button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">Light</button>
+                <button class="icon-btn" onclick="openSearch()" title="Cerca">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
+                    </svg>
+                </button>
+                <button class="icon-btn" onclick="openWishlist()" title="La mia lista">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="m8 2.748-.717-.737C5.6.281 2.514.878 1.4 3.053c-.523 1.023-.641 2.5.314 4.385.92 1.815 2.834 3.989 6.286 6.357 3.452-2.368 5.365-4.542 6.286-6.357.955-1.886.838-3.362.314-4.385C13.486.878 10.4.28 8.717 2.01L8 2.748zM8 15C-7.333 4.868 3.279-3.04 7.824 1.143c.06.055.119.112.176.171a3.12 3.12 0 0 1 .176-.17C12.72-3.042 23.333 4.867 8 15z"/>
+                    </svg>
+                </button>
+                <div class="user-avatar" onclick="toggleUserPanel()" id="userAvatar">
+                    <span id="userInitial">U</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-label">Consigliato per te</div>
+            <h1 class="hero-title" id="heroTitle">Matrix</h1>
+            <p class="hero-description" id="heroDesc">
+                Un hacker scopre che la realtà è una simulazione e si unisce a una ribellione per liberare l'umanità.
+            </p>
+            <div class="hero-buttons">
+                <button class="btn btn-primary" onclick="playHero()">Guarda Ora</button>
+                <button class="btn btn-secondary" onclick="openDetailHero()">Dettagli</button>
+            </div>
+        </div>
+        <button class="hero-nav hero-nav-left" onclick="prevHero()">‹</button>
+        <button class="hero-nav hero-nav-right" onclick="nextHero()">›</button>
+        <div class="hero-indicators" id="heroIndicators"></div>
+    </section>
+
+    <div class="container">
+        <section class="section" id="films">
+            <div class="section-header">
+                <h2 class="section-title">Film</h2>
+                <a href="#" class="section-link">Vedi tutti</a>
+            </div>
+            <div class="content-grid" id="filmsGrid"></div>
+        </section>
+
+        <section class="section" id="series">
+            <div class="section-header">
+                <h2 class="section-title">Serie TV</h2>
+                <a href="#" class="section-link">Vedi tutti</a>
+            </div>
+            <div class="content-grid" id="seriesGrid"></div>
+        </section>
+
+        <section class="section" id="anime">
+            <div class="section-header">
+                <h2 class="section-title">Anime</h2>
+                <a href="#" class="section-link">Vedi tutti</a>
+            </div>
+            <div class="content-grid" id="animeGrid"></div>
+        </section>
+    </div>
+
+    <footer>
+        <p class="footer-text">
+            FREE STREAM+ | Open Source Streaming Platform<br>
+            <a href="#" class="footer-link">GitHub</a> • <a href="#" class="footer-link">Documentation</a> • <a href="#" class="footer-link">MIT License</a>
+        </p>
+    </footer>
+
+    <div class="user-panel" id="userPanel">
+        <div class="panel-header">
+            <div class="panel-avatar" onclick="uploadImage()" id="panelAvatar">
+                <span id="panelInitial">U</span>
+            </div>
+            <div class="panel-name" id="panelName">Utente</div>
+            <div class="panel-edit" onclick="editName()">Modifica profilo</div>
+        </div>
+        <div class="panel-menu">
+            <div class="panel-item" onclick="openWishlist()">La mia lista</div>
+            <div class="panel-item" onclick="uploadImage()">Cambia foto</div>
+            <div class="panel-item" onclick="logout()">Esci</div>
+        </div>
+    </div>
+
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button class="modal-close" onclick="closeDetail()">×</button>
+                <h1 class="modal-title" id="detailTitle"></h1>
+                <div class="modal-meta" id="detailMeta"></div>
+            </div>
+            <div class="modal-body">
+                <div class="modal-buttons">
+                    <button class="btn btn-primary" onclick="playFromDetail()">Guarda</button>
+                    <button class="btn btn-secondary" onclick="addToWishlist()">Aggiungi alla lista</button>
+                </div>
+                <p class="modal-description" id="detailDesc"></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="wishlistModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button class="modal-close" onclick="closeWishlist()">×</button>
+                <h1 class="modal-title">La mia lista</h1>
+            </div>
+            <div class="modal-body">
+                <div class="content-grid" id="wishlistGrid">
+                    <div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--text-secondary);">
+                        La tua lista è vuota
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal search-modal" id="searchModal">
+        <div class="search-container">
+            <div class="search-header">
+                <div class="search-input-wrapper">
+                    <input type="text" class="search-input" id="searchInput" placeholder="Cerca film, serie, anime..." autofocus>
+                    <button class="search-close" onclick="closeSearch()">×</button>
+                </div>
+            </div>
+            <div class="search-results" id="searchResults">
+                <div class="search-info">Inizia a digitare...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal active" id="loginModal">
+        <div class="modal-content" style="max-width: 420px;">
+            <div class="modal-header" style="position: relative;">
+                <h2 class="modal-title">Benvenuto</h2>
+                <button class="theme-toggle" onclick="toggleTheme()" id="loginThemeToggle" style="position: absolute; top: 1rem; right: 1rem; padding: 0.5rem 0.75rem; font-size: 0.85rem;">
+                    Tema
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" id="loginTab" onclick="showLogin()">Accedi</button>
+                    <button class="auth-tab" id="registerTab" onclick="showRegister()">Registrati</button>
+                </div>
+                
+                <div id="loginForm">
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-input" id="loginEmail" placeholder="email@esempio.com" onkeypress="if(event.key==='Enter') doLogin()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-input" id="loginPassword" placeholder="Password" onkeypress="if(event.key==='Enter') doLogin()">
+                        <button type="button" class="password-toggle" onclick="togglePasswordVisibility('loginPassword', this)">
+                            👁️
+                        </button>
+                    </div>
+                    <button class="btn btn-primary btn-large" onclick="doLogin()">Accedi</button>
+                </div>
+
+                <div id="registerForm" style="display: none;">
+                    <div class="form-group">
+                        <label class="form-label">Nome utente</label>
+                        <input type="text" class="form-input" id="registerUsername" placeholder="Nome" onkeypress="if(event.key==='Enter') doRegister()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-input" id="registerEmail" placeholder="email@esempio.com" onkeypress="if(event.key==='Enter') doRegister()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-input" id="registerPassword" placeholder="Password (min 6 caratteri)" onkeypress="if(event.key==='Enter') doRegister()">
+                        <button type="button" class="password-toggle" onclick="togglePasswordVisibility('registerPassword', this)">
+                            👁️
+                        </button>
+                    </div>
+                    <button class="btn btn-primary btn-large" onclick="doRegister()">Registrati</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <input type="file" id="imageUpload" accept="image/*" style="display:none" onchange="handleImage(event)">
+
+    <script>
+        let allContent = [];
+        let currentUser = null;
+        let userImage = null;
+        let wishlist = [];
+        let currentDetail = null;
+        let currentHeroIndex = 0;
+        let usersDatabase = {};
+
+        // Theme
+        function toggleTheme() {
+            const root = document.documentElement;
+            const currentTheme = root.getAttribute('data-theme') || 'light';
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            root.setAttribute('data-theme', newTheme);
+            
+            // Update both theme toggles
+            const headerToggle = document.getElementById('themeToggle');
+            const loginToggle = document.getElementById('loginThemeToggle');
+            
+            if (headerToggle) headerToggle.textContent = newTheme === 'light' ? 'Light' : 'Dark';
+            if (loginToggle) loginToggle.textContent = newTheme === 'light' ? '☀️ Light' : '🌙 Dark';
+            
+            localStorage.setItem('theme', newTheme);
+        }
+
+        // Password visibility toggle
+        function togglePasswordVisibility(inputId, button) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                button.textContent = '🙈';
+            } else {
+                input.type = 'password';
+                button.textContent = '👁️';
+            }
+        }
+
+        // Init theme
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        document.getElementById('themeToggle').textContent = savedTheme === 'light' ? 'Light' : 'Dark';
+        
+        // Update login theme toggle if it exists
+        const loginToggle = document.getElementById('loginThemeToggle');
+        if (loginToggle) {
+            loginToggle.textContent = savedTheme === 'light' ? '☀️ Light' : '🌙 Dark';
+        }
+
+        // Hero Carousel
+        const heroItems = [
+            { title: 'Matrix', desc: 'Un hacker scopre che la realtà è una simulazione e si unisce a una ribellione per liberare l\'umanità.' },
+            { title: 'Inception', desc: 'Un ladro esperto si infiltra nei sogni per rubare segreti e impiantare idee.' },
+            { title: 'Interstellar', desc: 'Esploratori viaggiano attraverso un wormhole per salvare l\'umanità dall\'estinzione.' },
+            { title: 'Attack on Titan', desc: 'L\'umanità combatte contro giganti che divorano gli esseri umani.' },
+            { title: 'Breaking Bad', desc: 'Un professore di chimica diventa un produttore di metanfetamine.' }
+        ];
+
+        function updateHero() {
+            const item = heroItems[currentHeroIndex];
+            document.getElementById('heroTitle').textContent = item.title;
+            document.getElementById('heroDesc').textContent = item.desc;
+            
+            const indicators = document.getElementById('heroIndicators');
+            indicators.innerHTML = '';
+            heroItems.forEach((_, i) => {
+                const dot = document.createElement('div');
+                dot.className = 'hero-indicator' + (i === currentHeroIndex ? ' active' : '');
+                dot.onclick = () => { currentHeroIndex = i; updateHero(); };
+                indicators.appendChild(dot);
+            });
+        }
+
+        function nextHero() {
+            currentHeroIndex = (currentHeroIndex + 1) % heroItems.length;
+            updateHero();
+        }
+
+        function prevHero() {
+            currentHeroIndex = (currentHeroIndex - 1 + heroItems.length) % heroItems.length;
+            updateHero();
+        }
+
+        function playHero() {
+            playContent(heroItems[currentHeroIndex].title);
+        }
+
+        function openDetailHero() {
+            openDetail(heroItems[currentHeroIndex].title);
+        }
+
+        setInterval(nextHero, 5000);
+
+        // Auth
+        function showLogin() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('loginTab').classList.add('active');
+            document.getElementById('registerTab').classList.remove('active');
+        }
+
+        function showRegister() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+            document.getElementById('loginTab').classList.remove('active');
+            document.getElementById('registerTab').classList.add('active');
+        }
+
+        function doRegister() {
+            const username = document.getElementById('registerUsername').value.trim();
+            const email = document.getElementById('registerEmail').value.trim();
+            const password = document.getElementById('registerPassword').value.trim();
+
+            if (!username || !email || !password) {
+                alert('⚠️ Compila tutti i campi');
+                return;
+            }
+
+            if (password.length < 6) {
+                alert('⚠️ La password deve essere almeno 6 caratteri');
+                return;
+            }
+
+            if (!email.includes('@') || !email.includes('.')) {
+                alert('⚠️ Email non valida');
+                return;
+            }
+
+            if (usersDatabase[email]) {
+                alert('⚠️ Email già registrata! Usa il login.');
+                return;
+            }
+
+            usersDatabase[email] = {
+                username: username,
+                email: email,
+                password: password,
+                createdAt: new Date().toISOString(),
+                wishlist: [],
+                image: null
+            };
+
+            alert('✅ Registrazione completata con successo!\nOra puoi accedere.');
+            console.log('📊 Utenti totali:', Object.keys(usersDatabase).length);
+            
+            showLogin();
+            document.getElementById('loginEmail').value = email;
+            document.getElementById('loginPassword').value = '';
+        }
+
+        function doLogin() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+
+            if (!email || !password) {
+                alert('⚠️ Inserisci email e password');
+                return;
+            }
+
+            const user = usersDatabase[email];
+
+            if (!user) {
+                alert('❌ Account non trovato!\nRegistrati prima di accedere.');
+                return;
+            }
+
+            if (user.password !== password) {
+                alert('❌ Password errata!\nRiprova.');
+                return;
+            }
+
+            currentUser = user.username;
+            userImage = user.image;
+            wishlist = user.wishlist || [];
+            
+            updateUser();
+            document.getElementById('loginModal').classList.remove('active');
+            
+            setTimeout(() => {
+                alert('✅ Benvenuto, ' + currentUser + '!\nBuona visione! 🎬');
+            }, 300);
+        }
+
+        function logout() {
+            if (confirm('Vuoi uscire?')) {
+                if (currentUser) {
+                    const userEmail = Object.keys(usersDatabase).find(
+                        email => usersDatabase[email].username === currentUser
+                    );
+                    if (userEmail) {
+                        usersDatabase[userEmail].wishlist = wishlist;
+                        usersDatabase[userEmail].image = userImage;
+                    }
+                }
+
+                currentUser = null;
+                userImage = null;
+                wishlist = [];
+                document.getElementById('userPanel').classList.remove('active');
+                showLogin();
+                document.getElementById('loginModal').classList.add('active');
+            }
+        }
+
+        function updateUser() {
+            const initial = currentUser.charAt(0).toUpperCase();
+            document.getElementById('userInitial').textContent = initial;
+            document.getElementById('panelInitial').textContent = initial;
+            document.getElementById('panelName').textContent = currentUser;
+            
+            if (userImage) {
+                document.getElementById('userAvatar').innerHTML = `<img src="${userImage}">`;
+                document.getElementById('panelAvatar').innerHTML = `<img src="${userImage}">`;
+            }
+        }
+
+        function toggleUserPanel() {
+            if (!currentUser) {
+                document.getElementById('loginModal').classList.add('active');
+                return;
+            }
+            document.getElementById('userPanel').classList.toggle('active');
+        }
+
+        function editName() {
+            const name = prompt('Nuovo nome:', currentUser);
+            if (name && name.trim()) {
+                const oldName = currentUser;
+                currentUser = name.trim();
+                
+                const userEmail = Object.keys(usersDatabase).find(
+                    email => usersDatabase[email].username === oldName
+                );
+                if (userEmail) {
+                    usersDatabase[userEmail].username = currentUser;
+                }
+                
+                updateUser();
+            }
+        }
+
+        function uploadImage() {
+            document.getElementById('imageUpload').click();
+        }
+
+        function handleImage(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    userImage = e.target.result;
+                    
+                    const userEmail = Object.keys(usersDatabase).find(
+                        email => usersDatabase[email].username === currentUser
+                    );
+                    if (userEmail) {
+                        usersDatabase[userEmail].image = userImage;
+                    }
+                    
+                    updateUser();
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Content
+        function generateContent() {
+            const films = ['Matrix', 'Inception', 'Interstellar', 'Il Padrino', 'Avatar'];
+            const series = ['Breaking Bad', 'Stranger Things', 'The Crown', 'Wednesday'];
+            const anime = ['Attack on Titan', 'Death Note', 'One Piece', 'Naruto', 'Demon Slayer'];
+            
+            const content = [];
+            let id = 1;
+
+            for (let i = 0; i < 2000; i++) {
+                content.push({
+                    id: id++,
+                    title: films[i % films.length] + (i > 4 ? ' ' + (i+1) : ''),
+                    type: 'Film',
+                    rating: (3 + Math.random() * 2).toFixed(1),
+                    year: 1990 + Math.floor(Math.random() * 35),
+                    category: 'films',
+                    description: 'Un film straordinario che ti terrà incollato allo schermo.'
+                });
+            }
+
+            for (let i = 0; i < 1500; i++) {
+                content.push({
+                    id: id++,
+                    title: series[i % series.length] + (i > 3 ? ' ' + (i+1) : ''),
+                    type: 'Serie TV',
+                    rating: (3.5 + Math.random() * 1.5).toFixed(1),
+                    year: 2000 + Math.floor(Math.random() * 25),
+                    category: 'series',
+                    description: 'Una serie TV avvincente con personaggi indimenticabili.'
+                });
+            }
+
+            for (let i = 0; i < 1500; i++) {
+                content.push({
+                    id: id++,
+                    title: anime[i % anime.length] + (i > 4 ? ' ' + (i+1) : ''),
+                    type: 'Anime',
+                    rating: (3.8 + Math.random() * 1.2).toFixed(1),
+                    year: 2005 + Math.floor(Math.random() * 20),
+                    category: 'anime',
+                    description: 'Un anime emozionante con azione e colpi di scena.'
+                });
+            }
+
+            return content;
+        }
+
+        function createCard(item) {
+            const card = document.createElement('div');
+            card.className = 'content-card';
+            card.onclick = () => openDetail(item.title);
+            
+            const badge = item.rating >= 4.5 ? '<div class="card-badge">TOP</div>' : '';
+            
+            card.innerHTML = `
+                <div class="card-image">
+                    ${badge}
+                    ${item.title}
+                </div>
+                <div class="card-content">
+                    <div class="card-title">${item.title}</div>
+                    <div class="card-meta">
+                        <span>${item.year}</span>
+                        <span class="card-rating">${item.rating}</span>
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        function populateGrid(gridId, items) {
+            const grid = document.getElementById(gridId);
+            if (!grid) return;
+            grid.innerHTML = '';
+            items.slice(0, 12).forEach(item => grid.appendChild(createCard(item)));
+        }
+
+        function init() {
+            allContent = generateContent();
+
+            populateGrid('filmsGrid', allContent.filter(c => c.category === 'films'));
+            populateGrid('seriesGrid', allContent.filter(c => c.category === 'series'));
+            populateGrid('animeGrid', allContent.filter(c => c.category === 'anime'));
+        }
+
+        function openDetail(title) {
+            if (!currentUser) {
+                alert('Effettua il login');
+                return;
+            }
+
+            const item = allContent.find(c => c.title === title);
+            if (!item) return;
+
+            currentDetail = item;
+            document.getElementById('detailTitle').textContent = item.title;
+            document.getElementById('detailMeta').innerHTML = `
+                <span>${item.rating} / 5</span>
+                <span>${item.year}</span>
+                <span>${item.type}</span>
+            `;
+            document.getElementById('detailDesc').textContent = item.description;
+            document.getElementById('detailModal').classList.add('active');
+            document.getElementById('userPanel').classList.remove('active');
+        }
+
+        function closeDetail() {
+            document.getElementById('detailModal').classList.remove('active');
+            currentDetail = null;
+        }
+
+        function playContent(title) {
+            if (!currentUser) {
+                alert('Effettua il login');
+                return;
+            }
+            alert('Riproducendo: ' + title);
+        }
+
+        function playFromDetail() {
+            if (currentDetail) playContent(currentDetail.title);
+        }
+
+        function addToWishlist() {
+            if (!currentDetail) return;
+            
+            const exists = wishlist.find(w => w.id === currentDetail.id);
+            if (exists) {
+                wishlist = wishlist.filter(w => w.id !== currentDetail.id);
+                alert('Rimosso dalla lista');
+            } else {
+                wishlist.push(currentDetail);
+                alert('Aggiunto alla lista');
+            }
+        }
+
+        function openWishlist() {
+            if (!currentUser) {
+                alert('Effettua il login');
+                return;
+            }
+
+            const grid = document.getElementById('wishlistGrid');
+            grid.innerHTML = '';
+
+            if (wishlist.length === 0) {
+                grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--text-secondary);">La tua lista è vuota</div>';
+            } else {
+                wishlist.forEach(item => grid.appendChild(createCard(item)));
+            }
+
+            document.getElementById('wishlistModal').classList.add('active');
+            document.getElementById('userPanel').classList.remove('active');
+        }
+
+        function closeWishlist() {
+            document.getElementById('wishlistModal').classList.remove('active');
+        }
+
+        function openSearch() {
+            document.getElementById('searchModal').classList.add('active');
+            document.getElementById('searchInput').focus();
+        }
+
+        function closeSearch() {
+            document.getElementById('searchModal').classList.remove('active');
+            document.getElementById('searchInput').value = '';
+            document.getElementById('searchResults').innerHTML = '<div class="search-info">Inizia a digitare...</div>';
+        }
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase().trim();
+            const results = document.getElementById('searchResults');
+
+            if (query.length === 0) {
+                results.innerHTML = '<div class="search-info">Inizia a digitare...</div>';
+                return;
+            }
+
+            if (query.length < 2) {
+                results.innerHTML = '<div class="search-info">Digita almeno 2 caratteri...</div>';
+                return;
+            }
+
+            const filtered = allContent.filter(item => 
+                item.title.toLowerCase().includes(query)
+            ).slice(0, 30);
+
+            results.innerHTML = '';
+
+            if (filtered.length === 0) {
+                results.innerHTML = '<div class="search-info">Nessun risultato</div>';
+                return;
+            }
+
+            filtered.forEach(item => {
+                const card = createCard(item);
+                card.onclick = () => {
+                    closeSearch();
+                    openDetail(item.title);
+                };
+                results.appendChild(card);
+            });
+        });
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        document.addEventListener('click', (e) => {
+            const panel = document.getElementById('userPanel');
+            const avatar = document.getElementById('userAvatar');
+            if (panel.classList.contains('active') && !panel.contains(e.target) && !avatar.contains(e.target)) {
+                panel.classList.remove('active');
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeSearch();
+                closeDetail();
+                closeWishlist();
+            }
+        });
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                init();
+                updateHero();
+            });
+        } else {
+            init();
+            updateHero();
+        }
+    </script>
+</body>
+</html>
