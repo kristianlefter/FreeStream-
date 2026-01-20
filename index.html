@@ -974,6 +974,51 @@
         let currentHeroIndex = 0;
         let usersDatabase = {};
 
+        // PERSISTENT DATABASE - LocalStorage
+        function saveDatabase() {
+            localStorage.setItem('usersDB', JSON.stringify(usersDatabase));
+        }
+
+        function loadDatabase() {
+            const saved = localStorage.getItem('usersDB');
+            if (saved) {
+                usersDatabase = JSON.parse(saved);
+                console.log('📊 Database caricato:', Object.keys(usersDatabase).length, 'utenti');
+            }
+        }
+
+        function saveCurrentSession() {
+            if (currentUser) {
+                localStorage.setItem('currentUser', currentUser);
+                localStorage.setItem('userImage', userImage || '');
+                localStorage.setItem('wishlist', JSON.stringify(wishlist));
+            }
+        }
+
+        function loadCurrentSession() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser && usersDatabase[savedUser] !== undefined) {
+                // Find user by username
+                const userEmail = Object.keys(usersDatabase).find(
+                    email => usersDatabase[email].username === savedUser
+                );
+                
+                if (userEmail) {
+                    currentUser = savedUser;
+                    userImage = localStorage.getItem('userImage') || usersDatabase[userEmail].image;
+                    const savedWishlist = localStorage.getItem('wishlist');
+                    wishlist = savedWishlist ? JSON.parse(savedWishlist) : usersDatabase[userEmail].wishlist || [];
+                    
+                    updateUser();
+                    document.getElementById('loginModal').classList.remove('active');
+                    console.log('✅ Sessione ripristinata per:', currentUser);
+                }
+            }
+        }
+
+        // Load database on page load
+        loadDatabase();
+
         // Theme
         function toggleTheme() {
             const root = document.documentElement;
@@ -1107,6 +1152,8 @@
                 image: null
             };
 
+            saveDatabase(); // SAVE TO LOCALSTORAGE
+            
             alert('✅ Registrazione completata con successo!\nOra puoi accedere.');
             console.log('📊 Utenti totali:', Object.keys(usersDatabase).length);
             
@@ -1140,6 +1187,7 @@
             userImage = user.image;
             wishlist = user.wishlist || [];
             
+            saveCurrentSession(); // SAVE SESSION
             updateUser();
             document.getElementById('loginModal').classList.remove('active');
             
@@ -1157,8 +1205,14 @@
                     if (userEmail) {
                         usersDatabase[userEmail].wishlist = wishlist;
                         usersDatabase[userEmail].image = userImage;
+                        saveDatabase(); // SAVE BEFORE LOGOUT
                     }
                 }
+
+                // Clear session
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('userImage');
+                localStorage.removeItem('wishlist');
 
                 currentUser = null;
                 userImage = null;
@@ -1200,8 +1254,10 @@
                 );
                 if (userEmail) {
                     usersDatabase[userEmail].username = currentUser;
+                    saveDatabase(); // SAVE CHANGES
                 }
                 
+                saveCurrentSession();
                 updateUser();
             }
         }
@@ -1222,8 +1278,10 @@
                     );
                     if (userEmail) {
                         usersDatabase[userEmail].image = userImage;
+                        saveDatabase(); // SAVE IMAGE
                     }
                     
+                    saveCurrentSession();
                     updateUser();
                 };
                 reader.readAsDataURL(file);
@@ -1366,6 +1424,16 @@
                 wishlist.push(currentDetail);
                 alert('Aggiunto alla lista');
             }
+            
+            // Save wishlist
+            const userEmail = Object.keys(usersDatabase).find(
+                email => usersDatabase[email].username === currentUser
+            );
+            if (userEmail) {
+                usersDatabase[userEmail].wishlist = wishlist;
+                saveDatabase();
+            }
+            saveCurrentSession();
         }
 
         function openWishlist() {
